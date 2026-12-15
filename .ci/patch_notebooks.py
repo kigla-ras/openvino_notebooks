@@ -183,7 +183,8 @@ def patch_notebooks(notebooks_dir, test_device="", skip_ov_install=False):
         if ".venv" in notebookfile.parts:
             continue
         if not str(notebookfile.name).startswith("test_") and notebookfile.name not in EXCLUDED_NOTEBOOKS:
-            nb = nbformat.read(notebookfile, as_version=nbformat.NO_CONVERT)
+            with notebookfile.open("r", encoding="utf-8") as f:
+                nb = nbformat.read(f, as_version=nbformat.NO_CONVERT)
             found = False
             device_found = False
             for cell in nb["cells"]:
