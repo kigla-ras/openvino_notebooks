@@ -1,6 +1,6 @@
 import './ContentSectionHeader.scss';
 
-import { useContext, useEffect } from 'react';
+import { JSX, useContext, useEffect } from 'react';
 
 import { openFiltersPanel } from '@/components/FiltersPanel/filters-panel-handlers';
 import { Button } from '@/components/shared/Button/Button';
@@ -98,7 +98,7 @@ export const ContentSectionHeader = ({
         )}
 
         <Search
-          placeholder="Filter notebooks by name"
+          placeholder="Filter notebooks by notebook or model name"
           className="notebooks-search"
           search={setSearchValue}
           value={searchValue}
