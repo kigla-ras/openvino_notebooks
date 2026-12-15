@@ -2244,7 +2244,7 @@ def step_onnx(args, P: SimpleNamespace) -> dict:
         "action_expert_params": sum(int(x.numel()) for x in model.action_expert.parameters()) if args.unit == "action" else None,
     }
     P.manifest.parent.mkdir(parents=True, exist_ok=True)
-    P.manifest.write_text(json.dumps(manifest, indent=1, default=str))
+    P.manifest.write_text(json.dumps(manifest, indent=1, default=str), encoding="utf-8")
     return {
         "model": model,
         "wrapper": wrapper,
@@ -2467,7 +2467,7 @@ def write_log(args, P: SimpleNamespace) -> None:
             log = {**json.loads(path.read_text(encoding="utf-8")), **log}
         except json.JSONDecodeError:  # a half-written log from an interrupted run: start over
             pass
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         json.dump(log, fh, indent=1, default=str)
 
 

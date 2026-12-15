@@ -515,7 +515,7 @@ def _can_reuse_ref(unit: str) -> bool:
 def _write_ref_sidecar(unit: str) -> None:
     """Record the graph flags of the reference the exporter just derived (or reused) for ``unit``."""
     if (EXPORT_ARTIFACTS / f"ov_{unit}_ref.pt").is_file():
-        _ref_sidecar(unit).write_text(json.dumps({"graph_flag_hash": _graph_flag_hash(), "flags": EXPORT_FLAGS}, indent=2))
+        _ref_sidecar(unit).write_text(json.dumps({"graph_flag_hash": _graph_flag_hash(), "flags": EXPORT_FLAGS}, indent=2), encoding="utf-8")
 
 
 def export_deltas() -> dict[str, str]:
@@ -794,7 +794,7 @@ def _int8_weights_in(xml: Path | None) -> bool:
     available here, because the fp16 pair is deleted as the compressed one is written.
     """
     try:
-        return xml is not None and xml.is_file() and 'element_type="i8"' in xml.read_text(errors="ignore")
+        return xml is not None and xml.is_file() and 'element_type="i8"' in xml.read_text(errors="ignore", encoding="utf-8")
     except OSError:
         return False
 
@@ -896,7 +896,7 @@ def _finish_set(workdir: Path, ir_root: Path, precision: str, record: dict, log:
             if touched:
                 steps_path = _steps_manifest_path(workdir, precision)
                 steps_path.parent.mkdir(parents=True, exist_ok=True)
-                steps_path.write_text(json.dumps(record, indent=2) + "\n")
+                steps_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
             return False
     manifest_path.write_text(
         json.dumps(
@@ -912,7 +912,8 @@ def _finish_set(workdir: Path, ir_root: Path, precision: str, record: dict, log:
             },
             indent=2,
         )
-        + "\n"
+        + "\n",
+        encoding="utf-8",
     )
     if log:
         print(f"[ir] {precision}: set finished - manifest written, {ir_root}")
@@ -974,7 +975,7 @@ def export_step(step: str, precision: str, workdir: str | Path, log: bool = True
                 for unit in UNITS:
                     record.setdefault(name, {}).setdefault(unit, stamp)
             record_path.parent.mkdir(parents=True, exist_ok=True)
-            record_path.write_text(json.dumps(record, indent=2) + "\n")
+            record_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         return {"step": step, "precision": precision, "units": [], "seconds": 0.0, "cached": True}
 
     # The record says a step is done; the disk is the truth.  A missing artifact re-runs that unit.
@@ -993,7 +994,7 @@ def export_step(step: str, precision: str, workdir: str | Path, log: bool = True
                 _name_uncompressed_unit(ir_root, unit, precision)  # and drop a stale other-precision pair
             todo = [unit for unit in todo if unit not in idle]
             record_path.parent.mkdir(parents=True, exist_ok=True)
-            record_path.write_text(json.dumps(record, indent=2) + "\n")
+            record_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
             if log:
                 for unit in idle:
                     print(f"[ir] {step}: {unit} keeps uncompressed weights in the {precision} set - nothing to compress")
@@ -1024,7 +1025,7 @@ def export_step(step: str, precision: str, workdir: str | Path, log: bool = True
         for touched in EXPORT_STEPS[EXPORT_STEPS.index(step) :]:
             record.get(touched, {}).pop(unit, None)
         record_path.parent.mkdir(parents=True, exist_ok=True)
-        record_path.write_text(json.dumps(record, indent=2) + "\n")
+        record_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         if log:
             print(f"[ir] {step}: {unit} ...", flush=True)
             print("     " + " ".join(cmd[2:]), flush=True)
@@ -1044,7 +1045,7 @@ def export_step(step: str, precision: str, workdir: str | Path, log: bool = True
             _drop_onnx_scratch(ir_root, (unit,), log=log)
         done[unit] = time.strftime("%Y-%m-%d %H:%M:%S")
         record_path.parent.mkdir(parents=True, exist_ok=True)
-        record_path.write_text(json.dumps(record, indent=2) + "\n")
+        record_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     seconds = round(time.perf_counter() - t0, 1)
     if log:
         print(f"[ir] {step}: {len(ran)} unit(s) in {seconds} s")
@@ -1170,7 +1171,7 @@ def ensure_ir(
                     record = {"flags": _flag_hash(precision)}
                 for step_name in EXPORT_STEPS:
                     record.get(step_name, {}).pop(unit, None)
-                steps_record.write_text(json.dumps(record, indent=2) + "\n")
+                steps_record.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
             proc = subprocess.run(_export_cmd(unit, precision, ir_root, ref_dump, verify=True), capture_output=True, text=True, cwd=str(clone), env=env)
             if proc.returncode != 0:
                 tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-25:])
@@ -1189,7 +1190,7 @@ def ensure_ir(
                 stamp = time.strftime("%Y-%m-%d %H:%M:%S")
                 for step_name in EXPORT_STEPS:
                     record.setdefault(step_name, {})[unit] = stamp
-                steps_record.write_text(json.dumps(record, indent=2) + "\n")
+                steps_record.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
             # The IR is written; the 18 GB ONNX it was traced through is dead weight from here on.
             # Delete per unit, so the peak never holds the whole set's scratch at once.
             if not keep_onnx:
@@ -1214,7 +1215,8 @@ def ensure_ir(
                 "created": time.strftime("%Y-%m-%d %H:%M:%S"),
             },
             indent=2,
-        )
+        ),
+        encoding="utf-8",
     )
     return {"precision": precision, "paths": paths, "fingerprint": fingerprint, "source": source, "seconds": seconds, "cached": source == "cache"}
 

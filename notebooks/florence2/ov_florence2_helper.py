@@ -305,13 +305,13 @@ def download_original_model(model_id, orig_model_dir):
     orig_modeling_file = orig_model_dir / f"orig_{modeling_file.name}"
     if not orig_modeling_file.exists():
         modeling_file.rename(orig_modeling_file)
-    with orig_modeling_file.open("r") as f:
+    with orig_modeling_file.open("r", encoding="utf-8") as f:
         content = f.read()
         content = content.replace("if is_flash_attn_2_available():", "")
         content = content.replace("    from flash_attn.bert_padding import index_first_axis, pad_input, unpad_input", "")
         content = content.replace("    from flash_attn import flash_attn_func, flash_attn_varlen_func", "")
         content = content.replace("    from flash_attn.bert_padding import index_first_axis, pad_input, unpad_input", "")
-        with modeling_file.open("w") as out_f:
+        with modeling_file.open("w", encoding="utf-8") as out_f:
             out_f.write(content)
 
 

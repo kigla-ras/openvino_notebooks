@@ -527,11 +527,11 @@ def convert_qwen3_tts_model(model_id, output_dir, quantization_config=None, use_
 
     config_path = output_dir / "config.json"
     if config_path.exists():
-        with open(config_path, "r") as f:
+        with open(config_path, "r", encoding="utf-8") as f:
             config_json = json.load(f)
         if "speaker_encoder_config" in config_json and "model_type" in config_json["speaker_encoder_config"]:
             del config_json["speaker_encoder_config"]["model_type"]
-            with open(config_path, "w") as f:
+            with open(config_path, "w", encoding="utf-8") as f:
                 json.dump(config_json, f, indent=2)
             print("✅ Cleaned up config.json (removed model_type from speaker_encoder_config)")
 
@@ -1636,7 +1636,7 @@ class OVQwen3TTSSpeechTokenizer:
         if config_path.exists():
             import json
 
-            with open(config_path, "r") as f:
+            with open(config_path, "r", encoding="utf-8") as f:
                 config_dict = json.load(f)
             self.input_sample_rate = config_dict.get("input_sample_rate", 24000)
             self.output_sample_rate = config_dict.get("output_sample_rate", 24000)
@@ -1934,7 +1934,7 @@ class OVQwen3TTSModel:
             # Try to load from saved checkpoint_path.txt
             checkpoint_path_file = model_dir / "checkpoint_path.txt"
             if checkpoint_path_file.exists():
-                with open(checkpoint_path_file, "r") as f:
+                with open(checkpoint_path_file, "r", encoding="utf-8") as f:
                     checkpoint_path = f.read().strip()
                 print(f"Loading processor from saved checkpoint: {checkpoint_path}")
             else:

@@ -64,7 +64,7 @@ def test_requirements_docker():
     Test that requirements.txt is a subset of Docker requirements in Pipfile
     This test does not check requirements versions, it only verifies existence
     """
-    with open(".docker/Pipfile") as f:
+    with open(".docker/Pipfile", encoding="utf-8") as f:
         pipfile_contents = toml.load(f)
         docker_requirements = set(list(pipfile_contents["packages"].keys()))
 

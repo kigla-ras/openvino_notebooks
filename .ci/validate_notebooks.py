@@ -147,7 +147,7 @@ def get_ignored_notebooks_from_yaml(validation_config: ValidationConfig, skip_co
     if not skip_config_file_path.exists():
         print(f"Skipped notebooks config yaml file does not exist at path '{str(skip_config_file_path)}'.")
         return ignored_notebooks
-    with open(skip_config_file_path, "r") as f:
+    with open(skip_config_file_path, "r", encoding="utf-8") as f:
         skipped_notebooks_config: list[SkippedNotebook] = yaml.safe_load(f)
     for skipped_notebook in skipped_notebooks_config:
         skips = skipped_notebook["skips"]
@@ -255,7 +255,7 @@ def prepare_test_plan(
     if not test_list:
         testing_notebooks = [Path(n) for n in test_plan.keys()]
     elif len(test_list) == 1 and test_list[0].endswith(".txt"):
-        with open(test_list[0], "r") as f:
+        with open(test_list[0], "r", encoding="utf-8") as f:
             for line in f.readlines():
                 changed_file_path = Path(line.strip())
                 if changed_file_path.resolve() == (ROOT / "requirements.txt").resolve():
@@ -885,7 +885,7 @@ def write_single_notebook_report(
         "device_used": device,
         "notebook_content": notebook_content,
     }
-    with report_file.open("w") as f:
+    with report_file.open("w", encoding="utf-8") as f:
         json.dump(report, f)
     return report_file
 

@@ -9,7 +9,7 @@ CHECK_INSTALL = Path(__file__).resolve().parent.parent / "check_install.py"
 
 def load_pip_check():
     # check_install.py runs all its checks at import time, so only load pip_check() from it
-    tree = ast.parse(CHECK_INSTALL.read_text())
+    tree = ast.parse(CHECK_INSTALL.read_text(encoding="utf-8"))
     func = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "pip_check")
     namespace = {"subprocess": subprocess, "sys": sys}
     exec(compile(ast.Module([func], []), str(CHECK_INSTALL), "exec"), namespace)

@@ -809,7 +809,7 @@ def test_collect_job_logs_saves_extracts_and_tolerates_missing_logs(monkeypatch,
     warnings = []
     saved = evidence.collect_job_logs(ctx, [{"id": 1}, {"id": 2}], tmp_path / "logs", warnings.append)
     assert saved == {1: "logs/job-1-extract.log"}
-    assert "##[error]boom" in (tmp_path / "logs" / "job-1-extract.log").read_text() and len(warnings) == 1
+    assert "##[error]boom" in (tmp_path / "logs" / "job-1-extract.log").read_text(encoding="utf-8") and len(warnings) == 1
 
 
 def test_relevant_packages_are_core_libraries_and_packages_named_in_the_error():
@@ -929,7 +929,7 @@ def test_parse_args_defaults_and_trimming():
 def test_prepare_out_dir_recreates_the_directory_and_refuses_risky_paths(tmp_path):
     target = tmp_path / "digest"
     target.mkdir()
-    (target / "stale.txt").write_text("old")
+    (target / "stale.txt").write_text("old", encoding="utf-8")
     assert cnf.prepare_out_dir(str(target)) == target.resolve()
     assert list(target.iterdir()) == []
     for risky in ("/", "/tmp", str(Path.home()), str(Path.cwd())):  # nosec B108 - testing rejection of /tmp

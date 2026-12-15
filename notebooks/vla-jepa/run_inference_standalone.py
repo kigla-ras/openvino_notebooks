@@ -52,7 +52,7 @@ class VlaJepaOV:
         from transformers import AutoProcessor
 
         model_dir = Path(model_dir)
-        self.cfg = json.loads((model_dir / "config.json").read_text())
+        self.cfg = json.loads((model_dir / "config.json").read_text(encoding="utf-8"))
         self.device = device
 
         self.action_dim = int(self.cfg["action_dim"])

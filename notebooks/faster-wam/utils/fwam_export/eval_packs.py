@@ -604,7 +604,8 @@ def step_samples(cfg) -> dict:
                 "decode_seconds": round(decode_s, 2),
             },
             indent=1,
-        )
+        ),
+        encoding="utf-8",
     )
     n = len(prompts)
     _verify(

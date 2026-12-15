@@ -16,7 +16,7 @@ def local_repository(tmp_path, monkeypatch):
     source.mkdir(parents=True)
     git(source, "init", "--quiet")
     for version in ("first", "second"):
-        (source / "version.txt").write_text(version)
+        (source / "version.txt").write_text(version, encoding="utf-8")
         git(source, "add", "version.txt")
         git(source, "-c", "user.name=Test Contributor", "-c", "user.email=test@example.com", "commit", "--quiet", "--no-gpg-sign", "-m", version)
         git(source, "tag", version)
@@ -29,14 +29,14 @@ def local_repository(tmp_path, monkeypatch):
 @pytest.mark.parametrize("revision", ["first", "commit"])
 def test_clone_repo_checks_out_revision_in_existing_repository(local_repository, revision):
     repo = clone_repo(str(local_repository), add_to_sys_path=False)
-    assert (repo / "version.txt").read_text() == "second"
+    assert (repo / "version.txt").read_text(encoding="utf-8") == "second"
     requested = git(local_repository, "rev-parse", "first") if revision == "commit" else revision
 
     result = clone_repo(str(local_repository), revision=requested, add_to_sys_path=False)
 
     assert result == repo
     assert git(result, "rev-parse", "HEAD") == git(local_repository, "rev-parse", "first")
-    assert (result / "version.txt").read_text() == "first"
+    assert (result / "version.txt").read_text(encoding="utf-8") == "first"
 
 
 def test_clone_repo_can_change_revision_between_calls(local_repository):
@@ -44,7 +44,7 @@ def test_clone_repo_can_change_revision_between_calls(local_repository):
 
     repo = clone_repo(str(local_repository), revision="second", add_to_sys_path=False)
 
-    assert (repo / "version.txt").read_text() == "second"
+    assert (repo / "version.txt").read_text(encoding="utf-8") == "second"
 
 
 def test_clone_repo_rejects_missing_revision_in_existing_repository(local_repository):
@@ -60,7 +60,7 @@ def test_clone_repo_rejects_missing_revision_in_existing_repository(local_reposi
 def test_clone_repo_checks_out_revision_for_new_repository(local_repository):
     repo = clone_repo(str(local_repository), revision="first", add_to_sys_path=False)
 
-    assert (repo / "version.txt").read_text() == "first"
+    assert (repo / "version.txt").read_text(encoding="utf-8") == "first"
 
 
 def test_clone_repo_preserves_existing_revision_when_none_requested(local_repository):
@@ -68,14 +68,14 @@ def test_clone_repo_preserves_existing_revision_when_none_requested(local_reposi
 
     repo = clone_repo(str(local_repository), add_to_sys_path=False)
 
-    assert (repo / "version.txt").read_text() == "first"
+    assert (repo / "version.txt").read_text(encoding="utf-8") == "first"
 
 
 def test_clone_repo_preserves_local_changes_when_checkout_fails(local_repository):
     repo = clone_repo(str(local_repository), add_to_sys_path=False)
-    (repo / "version.txt").write_text("local work")
+    (repo / "version.txt").write_text("local work", encoding="utf-8")
 
     with pytest.raises(subprocess.CalledProcessError):
         clone_repo(str(local_repository), revision="first", add_to_sys_path=False)
 
-    assert (repo / "version.txt").read_text() == "local work"
+    assert (repo / "version.txt").read_text(encoding="utf-8") == "local work"

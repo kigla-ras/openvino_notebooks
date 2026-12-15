@@ -1865,7 +1865,7 @@ class OVCosyVoice3:
 
         # Extract config values directly from yaml file using regex (avoid loading PyTorch models)
         # hyperpyyaml's yaml contains special tags that yaml.safe_load cannot parse
-        with open(hyper_yaml_path, "r") as f:
+        with open(hyper_yaml_path, "r", encoding="utf-8") as f:
             yaml_content = f.read()
 
         def extract_yaml_value(content, key, default):

@@ -143,7 +143,7 @@ def load_sample(name: str = DEFAULT_SAMPLE, sample_dir=SAMPLE_DIR, download: boo
             raise FileNotFoundError(
                 f"Sample metadata not found at {meta_path}. Pass `meta=...` instead, " "or point `sample_dir` at the folder that contains it."
             )
-        meta = json.loads(meta_path.read_text())
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
 
     img_path = sample_dir / meta["file_name"]
     if not img_path.exists():
@@ -174,7 +174,7 @@ def load_coco_annotations(coco_dir: str):
             "Expected layout: <coco_dir>/val2017/*.jpg and "
             "<coco_dir>/annotations/person_keypoints_val2017.json"
         )
-    with open(ann_path, "r") as f:
+    with open(ann_path, "r", encoding="utf-8") as f:
         coco = json.load(f)
 
     images = {img["id"]: img for img in coco["images"]}

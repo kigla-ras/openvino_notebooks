@@ -1061,7 +1061,7 @@ class OVFireRedTTS2:
         assert os.path.exists(codec_config_path)
 
         # ==== Load Torch LLM ====
-        llm_config = json.load(open(llm_config_path))
+        llm_config = json.load(open(llm_config_path, encoding="utf-8"))
         self.config = ModelArgs(
             backbone_flavor=llm_config["llm_models"]["backbone_flavor"],
             decoder_flavor=llm_config["llm_models"]["decoder_flavor"],

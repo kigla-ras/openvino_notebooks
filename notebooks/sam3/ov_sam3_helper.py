@@ -947,7 +947,7 @@ def convert_sam1_feature_prep_to_ov(model, save_dir: str):
         "image_size": int(tracker_model.image_size),
         "num_feature_levels": int(tracker_model.num_feature_levels),
     }
-    with open(cfg_path, "w") as f:
+    with open(cfg_path, "w", encoding="utf-8") as f:
         json.dump(config, f)
     print(f"  Saved SAM1 config to {cfg_path}")
 
@@ -986,7 +986,7 @@ def load_sam1_config(path: str) -> dict:
     """Load SAM1 scalar/list config from JSON (no weights — those are in OV IR)."""
     import json
 
-    with open(path, "r") as f:
+    with open(path, "r", encoding="utf-8") as f:
         config = json.load(f)
     # Restore list-of-tuples structure
     config["bb_feat_sizes"] = [tuple(x) for x in config["bb_feat_sizes"]]
@@ -1026,7 +1026,7 @@ def save_geo_encoder_config(geo_encoder, save_dir: str):
         config["img_pre_norm_bias"] = geo.img_pre_norm.bias.detach().cpu().tolist()
 
     cfg_path = save_dir / "geo_config.json"
-    with open(cfg_path, "w") as f:
+    with open(cfg_path, "w", encoding="utf-8") as f:
         json.dump(config, f)
     print(f"  Saved geo config to {cfg_path}")
 
@@ -1044,7 +1044,7 @@ def load_geo_encoder_config(save_dir: str):
 
     save_dir = Path(save_dir)
 
-    with open(save_dir, "r") as f:
+    with open(save_dir, "r", encoding="utf-8") as f:
         config = json.load(f)
 
     constants = {}

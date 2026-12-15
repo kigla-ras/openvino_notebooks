@@ -73,7 +73,7 @@ def test_plan_matches_github_output(tmp_path, notebooks_dir, monkeypatch, capsys
     assert plan["seed"] is None
 
     outputs = {}
-    lines = github_output.read_text().splitlines()
+    lines = github_output.read_text(encoding="utf-8").splitlines()
     while lines:
         name = lines.pop(0).split("<<")[0]
         values = []
@@ -113,7 +113,7 @@ def test_plan_file_failure_does_not_fail_split(tmp_path, notebooks_dir, monkeypa
 
     assert f"WARNING: failed to write batch plan to {plan_file}" in out
     assert not plan_file.exists()
-    content = github_output.read_text()
+    content = github_output.read_text(encoding="utf-8")
     assert content.count("<<BATCH_EOF") == 2
     written = [line for line in content.splitlines() if line.endswith(".ipynb")]
     assert sorted(Path(line).as_posix() for line in written) == expected_paths(notebooks_dir)
@@ -126,7 +126,7 @@ def test_precommit_nonempty_matrix(count, tmp_path, notebooks_dir, monkeypatch, 
     monkeypatch.setenv("CHANGED_FILES", json.dumps(selected + selected))
     monkeypatch.setenv("GITHUB_OUTPUT", str(output))
     run_split(monkeypatch, capsys, "--precommit", "--notebooks_dir", notebooks_dir, "--num_batches", 5, "--seed", 42)
-    values = dict(line.split("=", 1) for line in output.read_text().splitlines())
+    values = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").splitlines())
     matrix = json.loads(values["matrix"])
     assert values["has_tests"] == "true"
     assert len(matrix) == min(count, 5)
@@ -171,7 +171,7 @@ def test_precommit_path_with_spaces(tmp_path, notebooks_dir, monkeypatch, capsys
     output = tmp_path / "outputs"
     monkeypatch.setenv("GITHUB_OUTPUT", str(output))
     run_split(monkeypatch, capsys, "--precommit", "--notebooks_dir", notebooks_dir, "--num_batches", 5)
-    matrix = json.loads(output.read_text().splitlines()[0].split("=", 1)[1])
+    matrix = json.loads(output.read_text(encoding="utf-8").splitlines()[0].split("=", 1)[1])
     assert matrix == [{"name": "batch_0", "test_list": str(path)}]
 
 

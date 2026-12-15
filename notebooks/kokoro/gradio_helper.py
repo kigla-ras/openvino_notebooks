@@ -40,9 +40,9 @@ def make_demo(pipeline, model_dir: Path):
     if not Path("en.txt").exists():
         r = requests.get("https://huggingface.co/spaces/hexgrad/Kokoro-TTS/raw/main/en.txt", timeout=30)
         r.raise_for_status()
-        with open("en.txt", "w") as f:
+        with open("en.txt", "w", encoding="utf-8") as f:
             f.write(r.text)
-    with open("en.txt", "r") as r:
+    with open("en.txt", "r", encoding="utf-8") as r:
         random_quotes = [line.strip() for line in r]
 
     def get_random_quote():

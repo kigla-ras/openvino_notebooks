@@ -60,7 +60,7 @@ def test_collect_writes_complete_digest_and_github_outputs(tmp_path, monkeypatch
 
     assert cnf.main(["--repo", REPO, "--run-id", str(NIGHTLY_ID), "--out", str(out)]) == 0
 
-    status = json.loads((out / "status.json").read_text())
+    status = json.loads((out / "status.json").read_text(encoding="utf-8"))
     assert status["has_work"] is True
     assert status["failures_total"] == 4
     assert status["error_groups_total"] == 3
@@ -69,14 +69,14 @@ def test_collect_writes_complete_digest_and_github_outputs(tmp_path, monkeypatch
     assert status["groups_selected"] == 4
     assert "failure groups selected" in status["reason"]
 
-    summary = (out / "summary.md").read_text()
+    summary = (out / "summary.md").read_text(encoding="utf-8")
     assert summary.index(SIG_DEPENDENCY) < summary.index(SIG_OTHER) < summary.index(SIG_INFRA) < summary.index(SIG_TIMEOUT)
     assert "PR candidate" in summary
     assert "usually an issue" in summary
-    assert output_file.read_text() == "has_work=true\ngroups_selected=4\n"
-    assert summary_file.read_text() == summary + "\n"
+    assert output_file.read_text(encoding="utf-8") == "has_work=true\ngroups_selected=4\n"
+    assert summary_file.read_text(encoding="utf-8") == summary + "\n"
 
-    group = (out / f"groups/01-{SIG_DEPENDENCY}/group.md").read_text()
+    group = (out / f"groups/01-{SIG_DEPENDENCY}/group.md").read_text(encoding="utf-8")
     assert "Where it starts" in group
     assert "Failing cell source:" in group
     assert group.count("Failing cell source:") == 1
@@ -85,14 +85,14 @@ def test_collect_writes_complete_digest_and_github_outputs(tmp_path, monkeypatch
     assert "`protobuf` | `4.25.0` | `6.31.0`" in group
     assert "| `2026.1.0` | 2 | 0 | 0 |" in group
     assert (out / f"groups/01-{SIG_DEPENDENCY}/group.json").exists()
-    assert "Previous remediation feedback" in (out / "feedback.md").read_text()
-    assert json.loads((out / "feedback.json").read_text()) == {"items": [], "self_improvements": [], "lessons": [], "unavailable": []}
+    assert "Previous remediation feedback" in (out / "feedback.md").read_text(encoding="utf-8")
+    assert json.loads((out / "feedback.json").read_text(encoding="utf-8")) == {"items": [], "self_improvements": [], "lessons": [], "unavailable": []}
     assert (out / f"groups/01-{SIG_DEPENDENCY}/logs/a-a.ipynb__cpu-ubuntu-22.04-py3.11.log").exists()
 
-    raw_log = (out / f"groups/01-{SIG_DEPENDENCY}/logs/a-a.ipynb__cpu-ubuntu-22.04-py3.11.log").read_text()
+    raw_log = (out / f"groups/01-{SIG_DEPENDENCY}/logs/a-a.ipynb__cpu-ubuntu-22.04-py3.11.log").read_text(encoding="utf-8")
     assert "\x1b" not in raw_log
     assert "\r" not in raw_log
-    infra_log = (out / f"groups/03-{SIG_INFRA}/logs/job-13-extract.log").read_text()
+    infra_log = (out / f"groups/03-{SIG_INFRA}/logs/job-13-extract.log").read_text(encoding="utf-8")
     assert "##[error]Process completed with exit code 1." in infra_log
     assert "\x1b" not in infra_log
     assert not re.search(r"\d{4}-\d\d-\d\dT\d\d:\d\d:", infra_log)
@@ -113,11 +113,11 @@ def test_collect_consolidates_gated_access_without_losing_evidence_or_tracking(t
 
     assert cnf.main(["--repo", REPO, "--run-id", str(NIGHTLY_ID), "--out", str(out)]) == 0
 
-    status = json.loads((out / "status.json").read_text())
+    status = json.loads((out / "status.json").read_text(encoding="utf-8"))
     assert status["report_error_groups_total"] == 15
     assert status["error_groups_total"] == 4
     assert status["groups_selected"] == 5 and status["groups_deferred"] == 0
-    groups = [json.loads(p.read_text()) for p in (out / "groups").glob("*/group.json")]
+    groups = [json.loads(p.read_text(encoding="utf-8")) for p in (out / "groups").glob("*/group.json")]
     gate = next(g for g in groups if g["exception_type"] == "GatedRepoError")
     assert len(gate["members"]) == 12
     assert gate["source_signatures"] == [f["signature"] for f in failures]
@@ -125,10 +125,10 @@ def test_collect_consolidates_gated_access_without_losing_evidence_or_tracking(t
     assert {m["signature"] for m in gate["members"]} == set(gate["source_signatures"])
     declaration = "Related signatures: " + ", ".join(f"`{s}`" for s in gate["related_signatures"])
     assert analysis.extract_signatures(f"Fix (sig {gate['signature']})", declaration) == [gate["signature"], *gate["related_signatures"]]
-    markdown = (out / f"groups/{gate['index']:02d}-{gate['signature']}/group.md").read_text()
+    markdown = (out / f"groups/{gate['index']:02d}-{gate['signature']}/group.md").read_text(encoding="utf-8")
     assert gate["grouping_reason"] in markdown
     assert all(f["signature"] in markdown for f in failures)
-    summary = (out / "summary.md").read_text()
+    summary = (out / "summary.md").read_text(encoding="utf-8")
     assert "15 original report signatures consolidated into 4 remediation groups" in summary
     assert summary.count("GatedRepoError") == 1
 
@@ -142,7 +142,7 @@ def test_no_failures_is_successful_no_work_without_tracking_queries(tmp_path, mo
 
     assert cnf.main(["--repo", REPO, "--run-id", str(NIGHTLY_ID), "--out", str(out)]) == 0
 
-    status = json.loads((out / "status.json").read_text())
+    status = json.loads((out / "status.json").read_text(encoding="utf-8"))
     assert status["has_work"] is False
     assert "no failures" in status["reason"]
     assert not (out / "groups").exists()
@@ -165,11 +165,11 @@ def test_open_items_block_all_groups_without_using_slots(tmp_path, monkeypatch):
 
     assert cnf.main(["--repo", REPO, "--run-id", str(NIGHTLY_ID), "--out", str(out)]) == 0
 
-    status = json.loads((out / "status.json").read_text())
+    status = json.loads((out / "status.json").read_text(encoding="utf-8"))
     assert status["has_work"] is False
     assert status["groups_tracked"] == 4
     assert "already tracked" in status["reason"]
-    assert "Already tracked" in (out / "summary.md").read_text()
+    assert "Already tracked" in (out / "summary.md").read_text(encoding="utf-8")
     assert not (out / "groups").exists()
 
 
@@ -184,10 +184,10 @@ def test_disabled_issues_warns_but_open_pr_still_blocks(tmp_path, monkeypatch):
 
     assert cnf.main(["--repo", REPO, "--run-id", str(NIGHTLY_ID), "--out", str(out)]) == 0
 
-    status = json.loads((out / "status.json").read_text())
+    status = json.loads((out / "status.json").read_text(encoding="utf-8"))
     assert status["has_work"] is True
     assert any("issues are disabled" in warning for warning in status["warnings"])
-    assert "Already tracked" in (out / "summary.md").read_text()
+    assert "Already tracked" in (out / "summary.md").read_text(encoding="utf-8")
     assert not (out / f"groups/01-{SIG_DEPENDENCY}").exists()
 
 
@@ -324,7 +324,7 @@ def test_expected_no_work_conditions_are_successful(tmp_path, monkeypatch, scena
 
     assert cnf.main(["--repo", REPO, "--run-id", str(NIGHTLY_ID), "--out", str(out)]) == 0
 
-    status = json.loads((out / "status.json").read_text())
+    status = json.loads((out / "status.json").read_text(encoding="utf-8"))
     assert status["has_work"] is False
     assert reason in status["reason"]
 
@@ -338,7 +338,7 @@ def test_wrong_workflow_and_api_failure_are_visible_errors(tmp_path, monkeypatch
     out = tmp_path / "wrong" / "digest"
 
     assert cnf.main(["--repo", REPO, "--run-id", str(NIGHTLY_ID), "--out", str(out)]) == 1
-    assert "collector failed" in json.loads((out / "status.json").read_text())["reason"]
+    assert "collector failed" in json.loads((out / "status.json").read_text(encoding="utf-8"))["reason"]
     assert "::error::" in capsys.readouterr().out
 
     fake = FakeGh()
@@ -348,7 +348,7 @@ def test_wrong_workflow_and_api_failure_are_visible_errors(tmp_path, monkeypatch
     monkeypatch.setattr(evidence, "gh", fake)
     out = tmp_path / "api-failure" / "digest"
     assert cnf.main(["--repo", REPO, "--run-id", str(NIGHTLY_ID), "--out", str(out)]) == 1
-    assert "collector failed" in json.loads((out / "status.json").read_text())["reason"]
+    assert "collector failed" in json.loads((out / "status.json").read_text(encoding="utf-8"))["reason"]
     assert "::error::" in capsys.readouterr().out
 
 
@@ -366,14 +366,14 @@ def test_automatic_resolution_skips_newer_cancelled_run(tmp_path, monkeypatch):
     out = tmp_path / "out" / "digest"
 
     assert cnf.main(["--repo", REPO, "--out", str(out)]) == 0
-    assert json.loads((out / "status.json").read_text())["run_id"] == NIGHTLY_ID
+    assert json.loads((out / "status.json").read_text(encoding="utf-8"))["run_id"] == NIGHTLY_ID
 
 
 def test_workflow_contract_stays_aligned_with_collector_cli_and_tracking():
     repo_root = Path(__file__).resolve().parents[4]
-    workflow = (repo_root / ".github/workflows/nightly-issue-remediator.md").read_text()
-    lock = (repo_root / ".github/workflows/nightly-issue-remediator.lock.yml").read_text()
-    collector = (repo_root / ".github/scripts/agentic-workflows/collect_nightly_failures.py").read_text()
+    workflow = (repo_root / ".github/workflows/nightly-issue-remediator.md").read_text(encoding="utf-8")
+    lock = (repo_root / ".github/workflows/nightly-issue-remediator.lock.yml").read_text(encoding="utf-8")
+    collector = (repo_root / ".github/scripts/agentic-workflows/collect_nightly_failures.py").read_text(encoding="utf-8")
 
     assert "collect_nightly_failures.py" in workflow
     assert "TRACKING_LABEL" in workflow
@@ -462,10 +462,10 @@ def test_group_branches_created_from_the_recorded_base_are_independent(tmp_path)
 def test_output_templates_are_imported_and_keep_tracking_contract(template, headings):
     repo_root = Path(__file__).resolve().parents[4]
     relative = f".github/workflows/shared/nightly-issue-remediator/{template}"
-    workflow = (repo_root / ".github/workflows/nightly-issue-remediator.md").read_text()
+    workflow = (repo_root / ".github/workflows/nightly-issue-remediator.md").read_text(encoding="utf-8")
     # The optional form keeps the template inline (the required form is hoisted to the top of the prompt), but silently skips a missing file.
     assert f"{{{{#runtime-import? {relative}}}}}" in workflow
-    body = (repo_root / relative).read_text()
+    body = (repo_root / relative).read_text(encoding="utf-8")
 
     assert re.findall(r"^## (.+)$", body, re.MULTILINE) == headings
     assert "Error signature: `<12-hex-signature>`\nNightly run: <nightly run URL>\n" in body

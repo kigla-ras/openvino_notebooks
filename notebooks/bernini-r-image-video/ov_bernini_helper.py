@@ -93,7 +93,7 @@ def repair_transformer_config(model_dir):
 
     model_dir = Path(model_dir)
     cfg_path = model_dir / "transformer" / "config.json"
-    with open(cfg_path) as f:
+    with open(cfg_path, encoding="utf-8") as f:
         cfg = json.load(f)
 
     key_to_file = {}
@@ -121,7 +121,7 @@ def repair_transformer_config(model_dir):
     if any(cfg.get(k) != v for k, v in expected.items()):
         print(f"⚠️ transformer/config.json mismatched checkpoint; repairing {expected}")
         cfg.update(expected)
-        with open(cfg_path, "w") as f:
+        with open(cfg_path, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2)
     return cfg
 
@@ -311,9 +311,9 @@ def convert_pipeline(model_dir, output_dir, compression_config=None, vae_latent_
     # the original (PyTorch) model directory.
     pipe.tokenizer.save_pretrained(output_dir / "tokenizer")
     pipe.model.diff_dec.scheduler.save_pretrained(output_dir / "scheduler")
-    with open(output_dir / TRANSFORMER_CONFIG_PATH, "w") as f:
+    with open(output_dir / TRANSFORMER_CONFIG_PATH, "w", encoding="utf-8") as f:
         json.dump(dict(transformer.config), f)
-    with open(output_dir / VAE_CONFIG_PATH, "w") as f:
+    with open(output_dir / VAE_CONFIG_PATH, "w", encoding="utf-8") as f:
         json.dump(dict(vae.config), f)
     pipe.model.config.to_json_file(output_dir / BERNINI_CONFIG_PATH)
 
@@ -544,7 +544,7 @@ class OVTransformerWrapper(torch.nn.Module):
         from diffusers.configuration_utils import FrozenDict
 
         ov_model_dir = Path(ov_model_dir)
-        with open(ov_model_dir / TRANSFORMER_CONFIG_PATH) as f:
+        with open(ov_model_dir / TRANSFORMER_CONFIG_PATH, encoding="utf-8") as f:
             cfg = json.load(f)
         self.config = FrozenDict(cfg)
         self.dtype = torch.float32
@@ -728,7 +728,7 @@ def load_ov_pipeline(ov_model_dir, device_map="CPU", ov_config=None, compression
 
     # Configs come from the copies written into ov_model_dir at convert time.
     config = BerniniRendererConfig.from_json_file(ov_model_dir / BERNINI_CONFIG_PATH)
-    with open(ov_model_dir / VAE_CONFIG_PATH) as f:
+    with open(ov_model_dir / VAE_CONFIG_PATH, encoding="utf-8") as f:
         vae_config = json.load(f)
 
     # OpenVINO-backed leaf modules.

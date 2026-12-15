@@ -476,7 +476,7 @@ def convert_funasr(model_id, model_path=None, quantization_config=None):
             "max_length": kwargs.get("max_length", 512),
             "batch_size": kwargs.get("batch_size", 1),
         }
-        with open(model_path / FRONTEND_CONFIG_PATH, "w") as f:
+        with open(model_path / FRONTEND_CONFIG_PATH, "w", encoding="utf-8") as f:
             json.dump(frontend_config, f, indent=2)
         print("✅ Frontend config exported")
 
@@ -671,7 +671,7 @@ def load_frontend_from_config(config_path):
     """
     from funasr.register import tables
 
-    with open(config_path, "r") as f:
+    with open(config_path, "r", encoding="utf-8") as f:
         frontend_config = json.load(f)
 
     frontend_type = frontend_config.pop("frontend_type", "WavFrontend")
@@ -881,7 +881,7 @@ class OVFunASRNano:
         if frontend_config_path.exists():
             self.frontend = load_frontend_from_config(frontend_config_path)
             # Load inference kwargs from the same config
-            with open(frontend_config_path, "r") as f:
+            with open(frontend_config_path, "r", encoding="utf-8") as f:
                 config = json.load(f)
             self.inference_kwargs = {
                 "dataset_conf": config.get("dataset_conf", {}),

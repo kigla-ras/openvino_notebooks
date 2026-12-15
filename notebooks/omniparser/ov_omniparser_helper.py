@@ -57,14 +57,14 @@ def download_omniparser_florence_model():
     hf_hub_download("microsoft/OmniParser-v2.0", filename="icon_caption/config.json", local_dir="weights")
     hf_hub_download("microsoft/OmniParser-v2.0", filename="icon_caption/generation_config.json", local_dir="weights")
 
-    with (florence_caption_dir / "config.json").open("r") as f:
+    with (florence_caption_dir / "config.json").open("r", encoding="utf-8") as f:
         config_data = json.load(f)
     class_mapping = config_data["auto_map"]
     for key, value in class_mapping.items():
         class_mapping[key] = value.replace("microsoft/Florence-2-base--", "")
     config_data["auto_map"] = class_mapping
 
-    with (florence_caption_dir / "config.json").open("w") as f:
+    with (florence_caption_dir / "config.json").open("w", encoding="utf-8") as f:
         json.dump(config_data, f)
     return florence_caption_dir
 

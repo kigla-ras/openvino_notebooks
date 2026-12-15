@@ -727,7 +727,7 @@ class OVVoxCPM2Model:
         self.device = device
 
         # Load config
-        with open(self.model_dir / "config.json") as f:
+        with open(self.model_dir / "config.json", encoding="utf-8") as f:
             self.config = json.load(f)
 
         lm_cfg = self.config["lm_config"]

@@ -34,7 +34,7 @@ r = requests.get(
     url="https://raw.githubusercontent.com/openvinotoolkit/openvino_notebooks/latest/utils/notebook_utils.py",
     timeout=30,
 )
-open("notebook_utils.py", "w").write(r.text)
+open("notebook_utils.py", "w", encoding="utf-8").write(r.text)
 
 from notebook_utils import show_array
 

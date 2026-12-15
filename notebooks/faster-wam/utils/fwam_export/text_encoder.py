@@ -333,7 +333,7 @@ def cmd_export(args) -> int:
         "gate": gate,
         "created": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
-    (out_dir / "t5_manifest.json").write_text(json.dumps(manifest, indent=2))
+    (out_dir / "t5_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     log(f"wrote {out_dir / 't5_manifest.json'}")
     if not gate["passed"]:
         raise SystemExit(f"[t5] GATE FAILED: cos_min {gate['cos_min']:.9f} < {gate['min_cos']}")
@@ -393,7 +393,7 @@ def cmd_compress(args) -> int:
         "size_gb": size_gb,
         "peak_rss_gb": peak_gb,
     }
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"[t5] int8: {xml} ({size_gb:.2f} GB, {n_int8} int8 weights) in {seconds} s, " f"peak host memory {peak_gb} GB", flush=True)
     return 0
 

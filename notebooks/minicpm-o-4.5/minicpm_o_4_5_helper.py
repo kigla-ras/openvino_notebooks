@@ -2296,7 +2296,7 @@ def convert_token2wav(
     print("⌛ Loading Token2wav model...")
 
     # Load flow model
-    with open(f"{audio_tokenizer_path}/flow.yaml", "r") as f:
+    with open(f"{audio_tokenizer_path}/flow.yaml", "r", encoding="utf-8") as f:
         configs = load_hyperpyyaml(f)
         flow = configs["flow"]
 

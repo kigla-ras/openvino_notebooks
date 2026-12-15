@@ -40,7 +40,7 @@ def merge_report_files(report_file_paths: list[Path]) -> dict[str, str]:
     merged_statuses: dict[str, str] = {}
     for report_file_path in report_file_paths:
         print(f'Processing report file "{report_file_path}".')
-        with open(report_file_path, "r") as report_file:
+        with open(report_file_path, "r", encoding="utf-8") as report_file:
             for row in csv.DictReader(report_file):
                 name = row["name"]
                 status = row["status"]
@@ -66,7 +66,7 @@ def get_default_status_dict(notebook_name: str) -> dict:
 
 
 def write_json_file(filename: str, data: dict):
-    with open(filename, "w") as file:
+    with open(filename, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=2)
 
 

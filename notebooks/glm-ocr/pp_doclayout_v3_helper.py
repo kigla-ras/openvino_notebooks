@@ -203,7 +203,7 @@ class LayoutDetector:
 
         id2label_path = model_dir / "id2label.json"
         if id2label_path.exists():
-            self.id2label = {int(k): v for k, v in json.loads(id2label_path.read_text()).items()}
+            self.id2label = {int(k): v for k, v in json.loads(id2label_path.read_text(encoding="utf-8")).items()}
         else:
             self.id2label = DEFAULT_ID2LABEL
 

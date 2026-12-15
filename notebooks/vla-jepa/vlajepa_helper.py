@@ -51,7 +51,7 @@ def build_config(config_yaml: Path, dataset_statistics: Path, instruction: str, 
     vj2 = fw["vj2_model"]
     data = raw["datasets"]["vla_data"]
 
-    stats = json.loads(Path(dataset_statistics).read_text())
+    stats = json.loads(Path(dataset_statistics).read_text(encoding="utf-8"))
     if unnorm_key is None:
         if len(stats) != 1:
             raise ValueError(f"{dataset_statistics} holds {len(stats)} datasets {list(stats)} — " "pass unnorm_key to choose one")
@@ -275,7 +275,7 @@ def generate_reference(out_dir: Path, cfg: dict, checkpoint: Path, config_yaml: 
 
     for name, arr in tensors.items():
         np.save(out_dir / f"{name}.npy", np.asarray(arr))
-    (out_dir / "config.json").write_text(json.dumps(cfg, indent=2))
+    (out_dir / "config.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
 
     print(f"  wrote {len(tensors)} tensors + config.json to {out_dir}")
     return tensors

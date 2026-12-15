@@ -309,7 +309,7 @@ def patch_model_code(orig_model_dir):
     orig_model_file = model_file.parent / ("orig_" + model_file.name)
     if not orig_model_file.exists():
         model_file.rename(orig_model_file)
-        with orig_model_file.open("r") as f:
+        with orig_model_file.open("r", encoding="utf-8") as f:
             content = f.read()
             content = content.replace("if is_flash_attn_2_available():", "")
             content = content.replace("from flash_attn import flash_attn_func", "")
@@ -318,16 +318,16 @@ def patch_model_code(orig_model_dir):
             content = content.replace("from flash_attn.bert_padding import pad_input", "")
             content = content.replace("from flash_attn.bert_padding import unpad_input", "")
 
-            with model_file.open("w") as out_f:
+            with model_file.open("w", encoding="utf-8") as out_f:
                 out_f.write(content)
     resampler_file = orig_model_dir / "resampler.py"
     orig_resampler_file = resampler_file.parent / ("orig_" + resampler_file.name)
     if not orig_resampler_file.exists():
         resampler_file.rename(orig_resampler_file)
-        with orig_resampler_file.open("r") as f:
+        with orig_resampler_file.open("r", encoding="utf-8") as f:
             content = f.read()
             content = content.replace("from typing import Tuple", "from typing import Tuple, List")
-            with resampler_file.open("w") as out_f:
+            with resampler_file.open("w", encoding="utf-8") as out_f:
                 out_f.write(content)
 
 

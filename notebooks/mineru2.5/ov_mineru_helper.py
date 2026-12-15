@@ -105,7 +105,7 @@ def patch_detokenizer_for_mineru(
         tokenizer._tokenizer.add_tokens([AddedToken(tok, special=False, normalized=False)])
     _, ov_detok = convert_tokenizer(tokenizer, with_detokenizer=True)
     ov.save_model(ov_detok, str(model_dir / "openvino_detokenizer.xml"))
-    marker.write_text("ok")
+    marker.write_text("ok", encoding="utf-8")
 
 
 def _pil_to_ov_tensor(image: Image.Image) -> ov.Tensor:

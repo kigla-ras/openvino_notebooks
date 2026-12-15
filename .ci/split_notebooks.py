@@ -91,7 +91,7 @@ def write_github_output(batches: list[list[str]]) -> None:
             print("\n".join(batch))
         return
 
-    with open(output_file, "a") as fh:
+    with open(output_file, "a", encoding="utf-8") as fh:
         for i, batch in enumerate(batches):
             print(f"Batch {i}: {len(batch)} notebooks")
             print(f"--- Batch {i} ---" + "\n".join(batch))

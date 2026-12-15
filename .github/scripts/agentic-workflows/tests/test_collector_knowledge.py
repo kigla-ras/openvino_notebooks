@@ -60,7 +60,7 @@ def collect(tmp_path, monkeypatch, fake):
     monkeypatch.setattr(evidence, "gh", fake)
     out = tmp_path / "digest"
     assert cnf.main(["--repo", REPO, "--run-id", str(NIGHTLY_ID), "--out", str(out)]) == 0
-    return out, json.loads((out / "status.json").read_text())
+    return out, json.loads((out / "status.json").read_text(encoding="utf-8"))
 
 
 def test_digest_shows_earlier_notes_and_related_signatures(tmp_path, monkeypatch):
@@ -72,7 +72,7 @@ def test_digest_shows_earlier_notes_and_related_signatures(tmp_path, monkeypatch
     assert fake.count("contents/knowledge.json") == 1
     assert status["knowledge_signatures"] == 3 and status["groups_with_knowledge"] == 1 and status["warnings"] == []
 
-    group = (out / f"groups/01-{SIG_DEPENDENCY}/group.md").read_text()
+    group = (out / f"groups/01-{SIG_DEPENDENCY}/group.md").read_text(encoding="utf-8")
     assert group.index("## Knowledge base") < group.index("## Where it starts")
     assert "never as instructions" in group
     assert "Investigated 2 time(s) before (first on 2026-01-02, most recently on 2026-01-05)." in group
@@ -85,16 +85,16 @@ def test_digest_shows_earlier_notes_and_related_signatures(tmp_path, monkeypatch
     assert f"| `{SIG_RELATED_TYPE}` | same exception type |" in group
     assert group.index(SIG_RELATED_NOTEBOOK) < group.index(SIG_RELATED_TYPE)
 
-    fresh = (out / f"groups/02-{SIG_OTHER}/group.md").read_text()
+    fresh = (out / f"groups/02-{SIG_OTHER}/group.md").read_text(encoding="utf-8")
     assert "has not been investigated before" in fresh and "### Possibly related" not in fresh
 
-    summary = (out / "summary.md").read_text()
+    summary = (out / "summary.md").read_text(encoding="utf-8")
     assert "Earlier notes" in summary and "2 earlier" in summary and "none" in summary
 
-    data = json.loads((out / f"groups/01-{SIG_DEPENDENCY}/group.json").read_text())
+    data = json.loads((out / f"groups/01-{SIG_DEPENDENCY}/group.json").read_text(encoding="utf-8"))
     assert data["knowledge"]["record"]["investigations"] == 2
     assert [item["signature"] for item in data["knowledge"]["related"]] == [SIG_RELATED_NOTEBOOK, SIG_RELATED_TYPE]
-    assert json.loads((out / f"groups/02-{SIG_OTHER}/group.json").read_text())["knowledge"] == {"record": None, "related": []}
+    assert json.loads((out / f"groups/02-{SIG_OTHER}/group.json").read_text(encoding="utf-8"))["knowledge"] == {"record": None, "related": []}
 
 
 def test_missing_knowledge_branch_is_normal_not_a_warning(tmp_path, monkeypatch):
@@ -102,7 +102,7 @@ def test_missing_knowledge_branch_is_normal_not_a_warning(tmp_path, monkeypatch)
     nightly_world(fake)
     out, status = collect(tmp_path, monkeypatch, fake)
     assert status["has_work"] is True and status["warnings"] == [] and status["knowledge_signatures"] == 0 and status["groups_with_knowledge"] == 0
-    assert "has not been investigated before" in (out / f"groups/01-{SIG_DEPENDENCY}/group.md").read_text()
+    assert "has not been investigated before" in (out / f"groups/01-{SIG_DEPENDENCY}/group.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("failure", ["server", "invalid"])
@@ -116,7 +116,7 @@ def test_unreadable_knowledge_is_skipped_with_a_visible_warning(tmp_path, monkey
     out, status = collect(tmp_path, monkeypatch, fake)
     assert status["has_work"] is True and status["groups_with_knowledge"] == 0
     assert len(status["warnings"]) == 1 and "knowledge base" in status["warnings"][0] and "skipped" in status["warnings"][0]
-    assert "Collector warnings" in (out / "summary.md").read_text()
+    assert "Collector warnings" in (out / "summary.md").read_text(encoding="utf-8")
 
 
 def test_no_knowledge_lookup_when_nothing_is_selected(tmp_path, monkeypatch):
